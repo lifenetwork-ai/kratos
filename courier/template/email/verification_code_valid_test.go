@@ -119,3 +119,86 @@ func TestVerifyCodeValidLifeAICommitUnityUsesGenericActionCopy(t *testing.T) {
 		})
 	}
 }
+
+func TestVerifyCodeValidGenetica(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+
+	for _, tc := range []struct {
+		name             string
+		lang             string
+		transientPayload map[string]interface{}
+		expectedSubject  string
+		expectedPlain    []string
+	}{
+		{
+			name:            "en",
+			lang:            "en",
+			expectedSubject: "OTP for GENETICA verification",
+			expectedPlain: []string{
+				"Dear Valued Customer,",
+				"We have received a verification request from GENETICA.",
+				"Your OTP will be valid for 5 minutes.",
+			},
+		},
+		{
+			name:            "vi",
+			lang:            "vi",
+			expectedSubject: "GENETICA OTP",
+			expectedPlain: []string{
+				"Kính gửi Quý Khách hàng,",
+				"Chúng tôi vừa nhận được yêu cầu xác thực từ GENETICA.",
+				"Mã OTP của bạn sẽ có hiệu lực trong 5 phút.",
+			},
+		},
+		{
+			name:            "unknown_lang_falls_back_to_en",
+			lang:            "ko",
+			expectedSubject: "OTP for GENETICA verification",
+			expectedPlain: []string{
+				"Dear Valued Customer,",
+				"We have received a verification request from GENETICA.",
+			},
+		},
+		{
+			name:             "subject_from_transient_payload",
+			lang:             "vi",
+			transientPayload: map[string]interface{}{"subject": "Reset your PIN"},
+			expectedSubject:  "Reset your PIN",
+			expectedPlain:    []string{"Kính gửi Quý Khách hàng,"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, reg := internal.NewVeryFastRegistryWithoutDB(t)
+
+			tpl := email.NewVerificationCodeValid(reg, &email.VerificationCodeValidModel{
+				VerificationCode: "482916",
+				ExpiresInMinutes: 5,
+				Identity: map[string]interface{}{
+					"traits": map[string]interface{}{
+						"tenant": "genetica",
+						"lang":   tc.lang,
+					},
+				},
+				TransientPayload: tc.transientPayload,
+			})
+
+			subject, err := tpl.EmailSubject(ctx)
+			require.NoError(t, err)
+			assert.Equal(t, tc.expectedSubject, subject)
+
+			html, err := tpl.EmailBody(ctx)
+			require.NoError(t, err)
+			assert.Contains(t, html, "482916")
+			assert.NotContains(t, html, "LIFE AI")
+
+			plain, err := tpl.EmailBodyPlaintext(ctx)
+			require.NoError(t, err)
+			assert.Contains(t, plain, "482916")
+			assert.NotContains(t, plain, "LIFE AI")
+			for _, expected := range tc.expectedPlain {
+				assert.Contains(t, plain, expected)
+			}
+		})
+	}
+}
