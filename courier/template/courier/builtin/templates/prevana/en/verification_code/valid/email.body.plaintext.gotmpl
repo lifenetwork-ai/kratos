@@ -1,0 +1,11 @@
+{{ if and .TransientPayload (index .TransientPayload "profile_name") }}Dear {{ index .TransientPayload "profile_name" }},{{ else }}Dear Valued Customer,{{ end }}
+
+{{ if and .TransientPayload (index .TransientPayload "action_description") }}We have received a request to {{ index .TransientPayload "action_description" }}.{{ else }}We have received a verification request from {{ .Tenant }}.{{ end }}
+For security, please confirm by entering the following One Time Password (OTP):
+
+{{ .VerificationCode }}
+
+Your OTP will be valid for {{ .ExpiresInMinutes }} minutes.
+Do not share this OTP with anyone. {{ .Tenant }} takes your account security very seriously.
+
+If you did not initiate this request, please ignore this email.

@@ -9,9 +9,10 @@ import (
 )
 
 const (
-	TenantLifeAI   = "LIFE AI"
-	TenantGenetica = "GENETICA"
+	TenantLifeAI    = "LIFE AI"
+	TenantGenetica  = "GENETICA"
 	TenantEcommerce = "Life AI VN"
+	TenantPrevana   = "Prevana"
 )
 
 // getTenantFromTraits tries to extract the tenant name from traits or transient payload.
@@ -52,6 +53,8 @@ func normalizeTenant(t string) string {
 		return TenantGenetica
 	case "ecommerce":
 		return TenantEcommerce
+	case "prevana":
+		return TenantPrevana
 	default:
 		return t
 	}
