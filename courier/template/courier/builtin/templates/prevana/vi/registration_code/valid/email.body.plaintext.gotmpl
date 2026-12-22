@@ -1,0 +1,20 @@
+{{- $renderAsVerification := and .TransientPayload (index .TransientPayload "render_as_verification") -}}
+{{ if $renderAsVerification -}}
+{{ if and .TransientPayload (index .TransientPayload "profile_name") }}Kính gửi {{ index .TransientPayload "profile_name" }},{{ else }}Kính gửi Quý Khách hàng,{{ end }}
+
+{{ if and .TransientPayload (index .TransientPayload "action_description") }}Chúng tôi vừa nhận được yêu cầu {{ index .TransientPayload "action_description" }}.{{ else }}Chúng tôi vừa nhận được yêu cầu xác thực từ {{ .Tenant }}.{{ end }}
+Để bảo mật, vui lòng xác nhận bằng cách nhập mã OTP dưới đây:
+{{- else -}}
+Kính gửi Quý Khách hàng,
+
+Để xác thực, vui lòng sử dụng mã OTP sau từ {{ .Tenant }}:
+{{- end }}
+
+{{ .RegistrationCode }}
+
+Mã OTP của bạn sẽ có hiệu lực trong {{ .ExpiresInMinutes }} phút.
+Vui lòng không chia sẻ mã OTP này với bất kỳ ai. {{ .Tenant }} rất coi trọng sự bảo mật tài khoản của bạn.
+{{- if $renderAsVerification }}
+
+Nếu bạn không thực hiện yêu cầu này, vui lòng bỏ qua email này.
+{{- end }}
