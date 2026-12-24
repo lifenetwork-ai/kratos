@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.4
-FROM golang:1.24-bullseye AS builder
+FROM golang:1.24-bookworm AS builder
 
 WORKDIR /go/src/github.com/ory/kratos
 
@@ -18,7 +18,7 @@ RUN go build \
   -o /usr/bin/kratos
 
 # --- runner ---
-FROM debian:bullseye
+FROM debian:bookworm
 
 # Install ca-cert + gettext (for envsubst)
 RUN apt-get update && \
